@@ -31,17 +31,27 @@ mod imp {
     #[template(resource = "/io/missioncenter/MissionCenter/ui/performance_page/npu_details.ui")]
     pub struct NpuDetails {
         #[template_child]
+        pub activity_caption: TemplateChild<gtk::Label>,
+        #[template_child]
         pub activity: TemplateChild<gtk::Label>,
         #[template_child]
         pub status_label: TemplateChild<gtk::Label>,
         #[template_child]
+        pub hwctx_caption: TemplateChild<gtk::Label>,
+        #[template_child]
         pub hwctx_count_label: TemplateChild<gtk::Label>,
         #[template_child]
+        pub context_caption: TemplateChild<gtk::Label>,
+        #[template_child]
         pub context_count_label: TemplateChild<gtk::Label>,
+        #[template_child]
+        pub partition_caption: TemplateChild<gtk::Label>,
         #[template_child]
         pub partition_count_label: TemplateChild<gtk::Label>,
         #[template_child]
         pub driver_version: TemplateChild<gtk::Label>,
+        #[template_child]
+        pub xrt_caption: TemplateChild<gtk::Label>,
         #[template_child]
         pub xrt_version: TemplateChild<gtk::Label>,
         #[template_child]
@@ -51,12 +61,17 @@ mod imp {
     impl Default for NpuDetails {
         fn default() -> Self {
             Self {
+                activity_caption: TemplateChild::default(),
                 activity: TemplateChild::default(),
                 status_label: TemplateChild::default(),
+                hwctx_caption: TemplateChild::default(),
                 hwctx_count_label: TemplateChild::default(),
+                context_caption: TemplateChild::default(),
                 context_count_label: TemplateChild::default(),
+                partition_caption: TemplateChild::default(),
                 partition_count_label: TemplateChild::default(),
                 driver_version: TemplateChild::default(),
+                xrt_caption: TemplateChild::default(),
                 xrt_version: TemplateChild::default(),
                 pci_addr: TemplateChild::default(),
             }
@@ -116,6 +131,10 @@ impl NpuDetails {
         }
     }
 
+    pub fn activity_caption(&self) -> &gtk::Label {
+        &self.imp().activity_caption
+    }
+
     pub fn activity(&self) -> &gtk::Label {
         &self.imp().activity
     }
@@ -124,12 +143,24 @@ impl NpuDetails {
         &self.imp().status_label
     }
 
+    pub fn hwctx_caption(&self) -> &gtk::Label {
+        &self.imp().hwctx_caption
+    }
+
     pub fn hwctx_count_label(&self) -> &gtk::Label {
         &self.imp().hwctx_count_label
     }
 
+    pub fn context_caption(&self) -> &gtk::Label {
+        &self.imp().context_caption
+    }
+
     pub fn context_count_label(&self) -> &gtk::Label {
         &self.imp().context_count_label
+    }
+
+    pub fn partition_caption(&self) -> &gtk::Label {
+        &self.imp().partition_caption
     }
 
     pub fn partition_count_label(&self) -> &gtk::Label {
@@ -138,6 +169,10 @@ impl NpuDetails {
 
     pub fn driver_version(&self) -> &gtk::Label {
         &self.imp().driver_version
+    }
+
+    pub fn xrt_caption(&self) -> &gtk::Label {
+        &self.imp().xrt_caption
     }
 
     pub fn xrt_version(&self) -> &gtk::Label {

@@ -1774,13 +1774,25 @@ mod imp {
             summary.set_widget_name(&page_name);
             summary.set_heading(i18n("NPU"));
 
-            let device_id = npu
+            let info1 = if npu
                 .info
                 .as_ref()
-                .and_then(|i| i.device_id.as_ref())
-                .map(String::as_str)
-                .unwrap_or("");
-            summary.set_info1(device_id);
+                .and_then(|i| i.driver_name.as_deref())
+                == Some("intel_vpu")
+            {
+                npu.info
+                    .as_ref()
+                    .and_then(|i| i.device_name.as_ref())
+                    .map(String::as_str)
+                    .unwrap_or("Intel NPU")
+            } else {
+                npu.info
+                    .as_ref()
+                    .and_then(|i| i.device_id.as_ref())
+                    .map(String::as_str)
+                    .unwrap_or("")
+            };
+            summary.set_info1(info1);
 
             let settings = settings!();
             let sumset = DatasetGroup::new();
@@ -2791,15 +2803,35 @@ mod imp {
                     Pages::Npu(npu_entry) => {
                         if let Some((summary, page)) = npu_entry.as_ref() {
                             if let Some(npu) = readings.npu.as_ref() {
-                                let irq_rate = npu
+                                if let Some(util) = npu
                                     .dynamic
                                     .as_ref()
-                                    .and_then(|d| d.irq_rate_hz)
-                                    .unwrap_or(0.0);
-                                summary
-                                    .graph_widget()
-                                    .add_data_point(vec![vec![irq_rate as f32]]);
-                                summary.set_info2(format!("{:.1} IRQ/s", irq_rate));
+                                    .and_then(|d| d.utilization_pct)
+                                {
+                                    let freq = npu
+                                        .dynamic
+                                        .as_ref()
+                                        .and_then(|d| d.current_freq_mhz)
+                                        .unwrap_or(0);
+                                    summary
+                                        .graph_widget()
+                                        .add_data_point(vec![vec![util as f32]]);
+                                    if freq > 0 {
+                                        summary.set_info2(format!("{:.1}% ({} MHz)", util, freq));
+                                    } else {
+                                        summary.set_info2(format!("{:.1}%", util));
+                                    }
+                                } else {
+                                    let irq_rate = npu
+                                        .dynamic
+                                        .as_ref()
+                                        .and_then(|d| d.irq_rate_hz)
+                                        .unwrap_or(0.0);
+                                    summary
+                                        .graph_widget()
+                                        .add_data_point(vec![vec![irq_rate as f32]]);
+                                    summary.set_info2(format!("{:.1} IRQ/s", irq_rate));
+                                }
                                 result &= page.update_readings(npu);
                             }
                         } else if let Some(npu) = readings.npu.as_ref() {
