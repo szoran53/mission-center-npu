@@ -1,5 +1,25 @@
+bindir = join_paths(get_option('prefix'), get_option('bindir'))
+hwdb_path = join_paths(get_option('prefix'), get_option('datadir'), meson.project_name(), 'hw.db')
+
+if get_option('flatpak') == true
+  desktop_exec = 'missioncenter'
+elif get_option('prefix') == '/usr'
+  desktop_exec = join_paths(bindir, 'missioncenter')
+else
+  desktop_exec = 'env PATH=' + bindir + ':/usr/local/bin:/usr/bin:/bin MC_MAGPIE_HW_DB=' + hwdb_path + ' ' + join_paths(bindir, 'missioncenter')
+endif
+
+desktop_conf = configuration_data()
+desktop_conf.set('EXEC', desktop_exec)
+
+desktop_in = configure_file(
+          input: 'io.missioncenter.MissionCenter.desktop.in',
+         output: 'io.missioncenter.MissionCenter.desktop.configured.in',
+  configuration: desktop_conf,
+)
+
 desktop_file = i18n.merge_file(
-        input: 'io.missioncenter.MissionCenter.desktop.in',
+        input: desktop_in,
        output: 'io.missioncenter.MissionCenter.desktop',
          type: 'desktop',
        po_dir: '../po',

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Mission Center
-Exec=missioncenter
+Exec=@EXEC@
 Icon=io.missioncenter.MissionCenter
 Terminal=false
 Type=Application
